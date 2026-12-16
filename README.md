@@ -16,7 +16,7 @@ Un sitio estático, sin build ni dependencias:
 | Archivo           | Qué hace                                                                                  |
 | ----------------- | ----------------------------------------------------------------------------------------- |
 | `index.html`      | La página.                                                                                |
-| `css/estilos.css` | Estilos. Los tokens (colores, tipografías, tema claro/oscuro) son los de SIA Bridge.      |
+| `css/estilos.css` | Estilos: colores, tipografías y tema claro/oscuro.                                        |
 | `js/app.js`       | Dibuja la cuesta, mueve al muñequito, valida el porcentaje y maneja el tema.              |
 | `js/muneco.js`    | El muñequito: los 20 cuadros originales, píxel a píxel, y la forma de la cuesta original. |
 | `img/clasico/`    | Las 21 imágenes originales de la gráfica del SIA, para el modo Clásico.                   |
@@ -44,8 +44,7 @@ GitHub Pages sirve la rama `master` desde la raíz: cada push a `master` se publ
 
 ## Créditos
 
-Creado con <3 por [gabotachak](https://gabotachak.dev), con el lenguaje visual de
-[SIA Bridge](https://github.com/gabotachak/sia-unal-bridge).
+Creado con <3 por [gabotachak](https://gabotachak.dev).
 
 **Contribución original (2019):** Julián Pachón Castrillón, estudiante de Administración de
 Sistemas Informáticos de la Universidad Nacional de Colombia, sede Manizales, creó InSIAna Jones

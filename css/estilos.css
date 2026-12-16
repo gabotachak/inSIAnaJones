@@ -1,5 +1,5 @@
 /* InSIAna Jones.
-   Los tokens son los de SIA Bridge (github.com/gabotachak/sia-unal-bridge):
+   Los mismos tokens que SIA Bridge, el otro proyecto de la casa:
    papel cálido, serif para la voz y mono para los números. Ningún
    componente escribe un hex: todo sale de acá.
 
@@ -899,7 +899,7 @@ button {
   color: var(--text-faint);
 }
 
-/* El crédito de quien lo hizo: chico y al final, como el colofón de SIA Bridge. */
+/* El crédito de quien lo hizo: chico y al final, como en el colofón de SIA Bridge. */
 .footer p.footer__credit {
   margin: var(--gap) 0 0;
   font-size: var(--t-micro);
