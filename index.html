@@ -99,7 +99,7 @@
         </form>
       </section>
 
-      <section class="card result" aria-labelledby="lectura">
+      <section class="card result is-empty" id="resultado" aria-labelledby="lectura">
         <div class="result__head">
           <div>
             <p class="eyebrow" id="etapa">En la línea de salida</p>
@@ -139,6 +139,13 @@
             Arrástralo para mover al muñequito<span class="scrub__keys"> · ← → de a 1 %, con Shift de a 0,1 %</span>
           </p>
         </div>
+
+        <p class="result__empty">
+          <strong>El muñequito espera en la salida.</strong>
+          Escribe tu porcentaje arriba o arrastra el deslizador.
+        </p>
+
+        <p class="sr-only" id="anuncio" role="status" aria-live="polite"></p>
 
         <dl class="stats">
           <div class="stat">

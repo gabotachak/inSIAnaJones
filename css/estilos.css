@@ -1,7 +1,13 @@
 /* InSIAna Jones.
    Los tokens son los de SIA Bridge (github.com/gabotachak/sia-unal-bridge):
-   papel cálido, jade para lo que se toca, serif para la voz y mono para
-   los números. Ningún componente escribe un hex: todo sale de acá. */
+   papel cálido, serif para la voz y mono para los números. Ningún
+   componente escribe un hex: todo sale de acá.
+
+   Cada color dice UNA cosa, siempre la misma:
+     jade  → se puede tocar (botones, deslizador, interruptor, foco)
+     musgo → lo medido: el tramo recorrido de la cuesta, el porcentaje
+   Si el tramo recorrido fuera jade, al lado del deslizador jade, "esto
+   se arrastra" y "esto es lo que llevas" se leerían como lo mismo. */
 
 /* ── Tema claro (default) ──────────────────────────────────────── */
 :root {
@@ -23,6 +29,10 @@
   --accent-hover: #12513f;
   --accent-soft: #dfeee7;
   --accent-ink: #fffdf8;
+
+  /* Musgo: lo medido, lo que avanza. No se toca, así que no es jade. */
+  --ok: #3f7a34;
+  --ok-soft: #e6f0da;
 
   --bad: #b3301f;
   --warn: #8a5a10;
@@ -50,6 +60,8 @@
     --accent-hover: #8ae7cb;
     --accent-soft: #15302a;
     --accent-ink: #0a1a15;
+    --ok: #7fc06a;
+    --ok-soft: #1b2915;
     --bad: #f0745c;
     --warn: #e0a83c;
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45);
@@ -73,6 +85,8 @@
   --accent-hover: #8ae7cb;
   --accent-soft: #15302a;
   --accent-ink: #0a1a15;
+  --ok: #7fc06a;
+  --ok-soft: #1b2915;
   --bad: #f0745c;
   --warn: #e0a83c;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.45);
@@ -86,7 +100,7 @@
   --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   --t-display: clamp(2.6rem, 7vw, 4.4rem);
-  --t-readout: clamp(3.2rem, 9vw, 5rem);
+  --t-readout: clamp(2.6rem, 7.5vw, 4rem);
   --t-lead: clamp(1.05rem, 1.5vw, 1.2rem);
   --t-small: 0.9rem;
   --t-micro: 0.72rem;
@@ -120,6 +134,12 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+}
+
+/* `hidden` manda siempre: sin esto, cualquier clase con `display` (como
+   .btn) le gana al atributo y lo escondido se ve. */
+[hidden] {
+  display: none !important;
 }
 
 body {
@@ -461,17 +481,23 @@ button {
 }
 
 .readout {
-  margin: 0.2rem 0 0;
-  font-family: var(--serif);
+  margin: 0.35rem 0 0;
+  /* Mono y no serif: es una medición, no la voz de la página. Además los
+     dígitos de la mono tienen todos el mismo ancho, así que el número no
+     baila mientras cuenta. */
+  font-family: var(--mono);
+  font-weight: 500;
   font-size: var(--t-readout);
   line-height: 1;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
 .readout__unit {
-  margin-left: 0.08em;
-  font-style: italic;
-  color: var(--accent);
+  margin-left: 0.12em;
+  font-size: 0.55em;
+  font-weight: 400;
+  color: var(--ok);
 }
 
 .result__actions {
@@ -585,7 +611,7 @@ button {
 }
 
 .hill__area {
-  fill: var(--accent-soft);
+  fill: var(--ok-soft);
 }
 
 .hill__track {
@@ -598,7 +624,7 @@ button {
 
 .hill__done {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--ok);
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -613,18 +639,23 @@ button {
 .hill__goal {
   fill: none;
   stroke: var(--text-faint);
-  stroke-width: 1.6;
+  stroke-width: 1.4;
   stroke-linecap: round;
   stroke-linejoin: round;
   transition: stroke var(--slow) var(--ease-out);
 }
 
 .hill__goal.is-reached {
-  stroke: var(--accent);
+  stroke: var(--ok);
 }
 
 .hill__walker {
   color: var(--text);
+}
+
+/* Mientras camina, tocar la cuesta lo lleva directo al final. */
+.hill.is-walking {
+  cursor: pointer;
 }
 
 /* Al llegar al 100 %, dos saltos de celebración. */
@@ -754,6 +785,28 @@ button {
   border: 0;
 }
 
+.result__empty {
+  margin: 0;
+  padding: var(--gap) 0 var(--gap-xs);
+  border-top: 1px solid var(--rule);
+  text-align: center;
+  font-size: var(--t-small);
+  color: var(--text-dim);
+}
+
+.result__empty strong {
+  display: block;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.35rem;
+  color: var(--text);
+}
+
+.result.is-empty .stats,
+.result:not(.is-empty) .result__empty {
+  display: none;
+}
+
 .stats {
   margin: 0;
   display: grid;
@@ -863,6 +916,20 @@ button {
   }
   .stat dd {
     font-size: 0.92rem;
+  }
+}
+
+/* Con el dedo, nada que se toque mide menos de 44px de alto. */
+@media (pointer: coarse) {
+  .icon-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .btn {
+    min-height: 2.75rem;
+  }
+  .switch {
+    min-height: 2.75rem;
   }
 }
 

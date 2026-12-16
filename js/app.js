@@ -110,11 +110,16 @@ function buildHill(svg) {
     t.textContent = `${p} %`;
   }
 
-  // La meta: un birrete, arriba a la derecha, donde estaba el diploma.
-  const goal = el('g', { class: 'hill__goal', transform: 'translate(316 10) scale(1.15)' }, svg);
-  el('path', { d: 'M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z' }, goal);
-  el('path', { d: 'M22 10v6' }, goal);
-  el('path', { d: 'M6 12.5V16a6 3 0 0 0 12 0v-3.5' }, goal);
+  // La meta: un diploma enrollado con su moño, arriba a la derecha, donde
+  // estaba el de la gráfica original.
+  const goal = el('g', { class: 'hill__goal', transform: 'translate(310 4) scale(1.3)' }, svg);
+  const roll = el('g', { transform: 'rotate(-35 12 12)' }, goal);
+  el('ellipse', { cx: 4.6, cy: 12, rx: 1.1, ry: 2.2 }, roll);
+  el('path', { d: 'M4.7 11.3a.5.7 0 1 1-.2 1.4' }, roll);
+  el('path', { d: 'M4.6 9.8h14.2a1.1 2.2 0 0 1 0 4.4H4.6' }, roll);
+  el('path', { d: 'M12 9.8v4.4' }, roll);
+  el('path', { d: 'M12 14.2c-1.9.3-3.1 1.9-2 2.5s1.9-1.1 2-2.5c.1 1.4 1 3 2 2.5s-.1-2.2-2-2.5' }, roll);
+  el('path', { d: 'M12 14.2l-1 4.6M12 14.2l1.4 4.4' }, roll);
 
   const walker = el('g', { class: 'hill__walker' }, svg);
   const hop = el('g', { class: 'hill__hop' }, walker);
@@ -192,6 +197,9 @@ function main() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const slider = document.getElementById('deslizador');
+  const resultado = document.getElementById('resultado');
+  const anuncio = document.getElementById('anuncio');
+  const hill = svg.closest('.hill');
   const clasico = document.getElementById('clasico');
   const classicBox = document.getElementById('clasica');
   const classicImg = classicBox.querySelector('img');
@@ -200,6 +208,7 @@ function main() {
   let raf = 0;
   let preloaded = false;
   let lastSettled = 0;
+  let walking = null; // el destino mientras camina; null si está quieto
 
   // Las 21 imágenes a la caché antes de caminar, para que el cambio de cuadro
   // sea instantáneo y no un parpadeo por cada 5 %.
@@ -261,6 +270,29 @@ function main() {
     }
   }
 
+  // Lo que oye un lector de pantalla: una vez, cuando el muñequito se detiene.
+  // Nunca a mitad de camino ni a mitad de un arrastre, que sería una ráfaga.
+  function announce(p) {
+    const [frase] = tramo(p);
+    const falta = fmt.format(Math.round((100 - p) * 100) / 100);
+    anuncio.textContent = p >= 100 ? `100 %. ${frase}.` : `${fmt.format(p)} %. ${frase}. Te falta ${falta} %.`;
+  }
+
+  // La tarjeta deja de explicar cómo empezar en cuanto hay un primer valor.
+  function markUsed() {
+    resultado.classList.remove('is-empty');
+  }
+
+  function finishWalk(target) {
+    cancelAnimationFrame(raf);
+    walking = null;
+    hill.classList.remove('is-walking');
+    hill.removeAttribute('title');
+    render(target);
+    settle(target);
+    announce(target);
+  }
+
   // Camina hasta el porcentaje pedido pasando por los cuadros originales en
   // orden: así el ciclo de caminata de 2019 se vuelve animación. Por defecto
   // arranca de la línea de salida, que es lo que se espera al pedir el avance.
@@ -271,10 +303,12 @@ function main() {
     render(from);
     const dist = Math.abs(target - from);
     if (reduced.matches || dist < 0.01) {
-      render(target);
-      settle(target);
+      finishWalk(target);
       return;
     }
+    walking = target;
+    hill.classList.add('is-walking');
+    hill.title = 'Toca para saltar al final';
     const duration = Math.min(2400, 450 + dist * 20);
     const t0 = performance.now();
     const ease = (t) => 1 - Math.pow(1 - t, 3);
@@ -282,10 +316,7 @@ function main() {
       const t = Math.min(1, (now - t0) / duration);
       render(from + (target - from) * ease(t));
       if (t < 1) raf = requestAnimationFrame(step);
-      else {
-        render(target);
-        settle(target);
-      }
+      else finishWalk(target);
     };
     raf = requestAnimationFrame(step);
   }
@@ -313,8 +344,17 @@ function main() {
       return;
     }
     clearError();
+    markUsed();
     setUrl(r.value);
     walkTo(r.value);
+  });
+
+  // Saltarse la caminata: tocar la cuesta, o Escape, la termina de una vez.
+  hill.addEventListener('pointerdown', () => {
+    if (walking !== null) finishWalk(walking);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && walking !== null) finishWalk(walking);
   });
 
   function setUrl(p) {
@@ -327,6 +367,10 @@ function main() {
   // El deslizador mueve al muñequito en vivo, sin caminata: lo arrastra la mano.
   slider.addEventListener('input', () => {
     cancelAnimationFrame(raf);
+    walking = null;
+    hill.classList.remove('is-walking');
+    hill.removeAttribute('title');
+    markUsed();
     const p = Math.round(Number(slider.value) * 10) / 10;
     render(p);
     settle(p);
@@ -336,7 +380,10 @@ function main() {
 
   // La URL se escribe al soltar y no en cada píxel: Safari corta a quien llama
   // replaceState más de cien veces en medio minuto.
-  slider.addEventListener('change', () => setUrl(shown));
+  slider.addEventListener('change', () => {
+    setUrl(shown);
+    announce(shown);
+  });
 
   // Teclas con pasos que sirven: de a 1 %, de a 0,1 % con Shift, de a 10 % con
   // RePág/AvPág. El paso nativo (0,1) haría falta apretar mil veces.
@@ -390,6 +437,7 @@ function main() {
     if (!r.error) {
       input.value = fmt.format(r.value);
       share.hidden = false;
+      markUsed();
       setTimeout(() => walkTo(r.value), 250);
     }
   }
