@@ -882,6 +882,34 @@ button {
   text-underline-offset: 0.2em;
 }
 
+/* La contribución pasada va en su propia caja: es historia del proyecto,
+   no una línea más del pie. */
+.footer__past {
+  padding: var(--gap-sm) var(--gap);
+  border-left: 2px solid var(--rule-strong);
+  background: var(--surface);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.footer__label {
+  display: block;
+  font-size: var(--t-micro);
+  letter-spacing: var(--track-micro);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* El crédito de quien lo hizo: chico y al final, como el colofón de SIA Bridge. */
+.footer p.footer__credit {
+  margin: var(--gap) 0 0;
+  font-size: var(--t-micro);
+  color: var(--text-faint);
+}
+
+.footer__credit a {
+  color: inherit;
+}
+
 .noscript {
   text-align: center;
   padding: var(--gap);

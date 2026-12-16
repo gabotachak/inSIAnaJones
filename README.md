@@ -44,10 +44,13 @@ GitHub Pages sirve la rama `master` desde la raíz: cada push a `master` se publ
 
 ## Créditos
 
-- **Idea y versión original (2019):** Julián Pachón Castrillón, estudiante de Administración de
-  Sistemas Informáticos, Universidad Nacional de Colombia, sede Manizales
-  ([julian506/inSIAnaJones](https://github.com/julian506/inSIAnaJones)).
-- **El muñequito:** el de la gráfica de avance del SIA. Se sacó píxel a píxel de las imágenes de
-  la versión original: cada una se comparó con el fondo vacío y lo que cambió es el muñequito.
-- **Rediseño (2026):** con el lenguaje visual de
-  [SIA Bridge](https://github.com/gabotachak/sia-unal-bridge).
+Creado con <3 por [gabotachak](https://gabotachak.dev), con el lenguaje visual de
+[SIA Bridge](https://github.com/gabotachak/sia-unal-bridge).
+
+**Contribución original (2019):** Julián Pachón Castrillón, estudiante de Administración de
+Sistemas Informáticos de la Universidad Nacional de Colombia, sede Manizales, creó InSIAna Jones
+y rescató al muñequito de la gráfica de avance del SIA
+([julian506/inSIAnaJones](https://github.com/julian506/inSIAnaJones)). Los cuadros del muñequito
+de `js/muneco.js` se sacaron píxel a píxel de sus imágenes, que el modo Clásico muestra tal cual.
+
+Proyecto no oficial, sin relación con la Universidad Nacional de Colombia.
