@@ -191,6 +191,7 @@ function main() {
   };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  const slider = document.getElementById('deslizador');
   const clasico = document.getElementById('clasico');
   const classicBox = document.getElementById('clasica');
   const classicImg = classicBox.querySelector('img');
@@ -198,6 +199,7 @@ function main() {
   let shown = 0;
   let raf = 0;
   let preloaded = false;
+  let lastSettled = 0;
 
   // Las 21 imágenes a la caché antes de caminar, para que el cambio de cuadro
   // sea instantáneo y no un parpadeo por cada 5 %.
@@ -235,6 +237,9 @@ function main() {
       if (!classicImg.src.endsWith(src)) classicImg.src = src;
     }
     out.numero.textContent = fmt.format(Math.round(p * 100) / 100);
+    // El deslizador acompaña al muñequito, también mientras camina.
+    slider.value = String(p);
+    slider.style.setProperty('--pct', `${p}%`);
   }
 
   function settle(p) {
@@ -245,19 +250,25 @@ function main() {
     out.tramo.textContent = nombre;
     svg.setAttribute('aria-label', `El muñequito va en el ${fmt.format(p)} % de la cuesta: ${frase.toLowerCase()}`);
     classicImg.alt = svg.getAttribute('aria-label');
-    if (p >= 100) {
+    slider.setAttribute('aria-valuetext', `${fmt.format(p)} %, ${nombre.toLowerCase()}`);
+    // Celebra al LLEGAR al 100 %, no cada vez que el deslizador se queda ahí.
+    const llego = p >= 100 && lastSettled < 100;
+    lastSettled = p;
+    if (llego) {
       parts.walker.classList.remove('is-celebrating');
       void parts.walker.getBoundingClientRect();
       parts.walker.classList.add('is-celebrating');
     }
   }
 
-  // Camina desde donde está hasta el porcentaje nuevo, pasando por los cuadros
-  // originales en orden: así el ciclo de caminata de 2019 se vuelve animación.
-  function walkTo(target) {
+  // Camina hasta el porcentaje pedido pasando por los cuadros originales en
+  // orden: así el ciclo de caminata de 2019 se vuelve animación. Por defecto
+  // arranca de la línea de salida, que es lo que se espera al pedir el avance.
+  function walkTo(target, from = 0) {
     cancelAnimationFrame(raf);
     parts.walker.classList.remove('is-celebrating');
-    const from = shown;
+    lastSettled = from;
+    render(from);
     const dist = Math.abs(target - from);
     if (reduced.matches || dist < 0.01) {
       render(target);
@@ -302,11 +313,44 @@ function main() {
       return;
     }
     clearError();
+    setUrl(r.value);
+    walkTo(r.value);
+  });
+
+  function setUrl(p) {
     const url = new URL(window.location.href);
-    url.searchParams.set(PARAM, String(r.value));
+    url.searchParams.set(PARAM, String(p));
     history.replaceState(null, '', url);
     share.hidden = false;
-    walkTo(r.value);
+  }
+
+  // El deslizador mueve al muñequito en vivo, sin caminata: lo arrastra la mano.
+  slider.addEventListener('input', () => {
+    cancelAnimationFrame(raf);
+    const p = Math.round(Number(slider.value) * 10) / 10;
+    render(p);
+    settle(p);
+    input.value = fmt.format(p);
+    clearError();
+  });
+
+  // La URL se escribe al soltar y no en cada píxel: Safari corta a quien llama
+  // replaceState más de cien veces en medio minuto.
+  slider.addEventListener('change', () => setUrl(shown));
+
+  // Teclas con pasos que sirven: de a 1 %, de a 0,1 % con Shift, de a 10 % con
+  // RePág/AvPág. El paso nativo (0,1) haría falta apretar mil veces.
+  slider.addEventListener('keydown', (e) => {
+    const steps = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 };
+    let next;
+    if (e.key in steps) next = shown + steps[e.key] * (e.shiftKey && Math.abs(steps[e.key]) === 1 ? 0.1 : 1);
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = 100;
+    else return;
+    e.preventDefault();
+    slider.value = String(Math.min(100, Math.max(0, Math.round(next * 10) / 10)));
+    slider.dispatchEvent(new Event('input'));
+    slider.dispatchEvent(new Event('change'));
   });
 
   share.addEventListener('click', async () => {

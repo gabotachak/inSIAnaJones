@@ -642,6 +642,118 @@ button {
   }
 }
 
+/* ── Deslizador ────────────────────────────────────────────────────
+   Jade porque se toca. La pista se llena hasta el valor con --pct, que
+   pone app.js. Alto de 2.75rem para que el dedo tenga dónde agarrar
+   aunque la pista se vea de 6px. */
+.scrub {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.range {
+  --pct: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.range:focus-visible {
+  outline: none;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--accent) 0 var(--pct), var(--sunken) var(--pct) 100%);
+}
+
+.range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--sunken);
+}
+
+.range::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: calc((6px - 1.4rem) / 2);
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--fast) var(--ease-out),
+    box-shadow var(--fast) var(--ease-out);
+}
+
+.range::-moz-range-thumb {
+  width: 1.4rem;
+  height: 1.4rem;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--fast) var(--ease-out),
+    box-shadow var(--fast) var(--ease-out);
+}
+
+/* Crece al agarrarlo: la confirmación llega en el pointer-down. */
+.range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.range:active::-moz-range-thumb {
+  transform: scale(1.12);
+}
+
+.range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-sm);
+}
+.range:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-sm);
+}
+
+.scrub__hint {
+  margin: 0;
+  font-size: var(--t-micro);
+  color: var(--text-faint);
+  text-align: center;
+}
+
+/* Las teclas solo le sirven a quien tiene teclado y puntero fino. */
+@media (hover: none), (pointer: coarse) {
+  .scrub__keys {
+    display: none;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .stats {
   margin: 0;
   display: grid;
