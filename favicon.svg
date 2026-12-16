@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6.0 -1 27 27">
+  <!-- El muñequito del SIA celebrando el 100 %. El color lo pone el tema del navegador. -->
+  <style>
+    path { fill: #1e1813 }
+    @media (prefers-color-scheme: dark) { path { fill: #f0e7d8 } }
+  </style>
+  <path shape-rendering="crispEdges" d="M3 0h1v1h-1zM11 0h1v1h-1zM2 1h2v1h-2zM10 1h2v1h-2zM2 2h2v1h-2zM11 2h2v1h-2zM1 3h2v1h-2zM11 3h2v1h-2zM1 4h2v1h-2zM6 4h2v1h-2zM12 4h2v1h-2zM1 5h1v1h-1zM6 5h3v1h-3zM12 5h2v1h-2zM0 6h1v1h-1zM6 6h3v1h-3zM14 6h1v1h-1zM1 7h1v1h-1zM13 7h1v1h-1zM2 8h10v1h-10zM3 9h9v1h-9zM4 10h7v1h-7zM4 11h7v1h-7zM4 12h7v1h-7zM4 13h7v1h-7zM4 14h7v1h-7zM4 15h7v1h-7zM4 16h7v1h-7zM4 17h7v1h-7zM4 18h2v1h-2zM8 18h3v1h-3zM4 19h2v1h-2zM9 19h2v1h-2zM4 20h2v1h-2zM9 20h2v1h-2zM4 21h2v1h-2zM9 21h2v1h-2zM4 22h2v1h-2zM9 22h2v1h-2zM4 23h2v1h-2zM9 23h2v1h-2zM9 24h2v1h-2z"/>
+</svg>

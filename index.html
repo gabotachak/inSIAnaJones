@@ -1,134 +1,166 @@
 <!doctype html>
-<html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, minimum-scale=1.0, maximum-scale=1.0" />
-<link rel="icon" href="images/favicon.ico">
-<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-<script src="js/insiana.js"></script>
-<title>InSIAna Jones</title>
-<style>
-  .imagen img { max-width: 100%; height: auto; }
-</style>
-</head>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InSIAna Jones</title>
+    <meta
+      name="description"
+      content="Escribe tu porcentaje de avance del SIA y mira dónde va el muñequito en la cuesta de la carrera."
+    />
 
-<body>
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://gabotachak.github.io/inSIAnaJones/" />
+    <meta property="og:title" content="InSIAna Jones" />
+    <meta
+      property="og:description"
+      content="Escribe tu porcentaje de avance del SIA y mira dónde va el muñequito en la cuesta de la carrera."
+    />
+    <meta property="og:image" content="https://gabotachak.github.io/inSIAnaJones/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-<nav class="navbar navbar-expand-lg navbar-light bg-light">
-  <a class="navbar-brand" href="#"><img src="images/favicon.ico" width="18" height="27" class="d-inline-block align-top" alt="">&nbsp;InSIAna Jones</a>
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-  <div class="collapse navbar-collapse" id="navbarNav">
-    <ul class="navbar-nav">
-      <li class="nav-item">
-        <a class="nav-link" href="#inicio">Inicio<span class="sr-only">(current)</span></a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="#novedades">Novedades</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="#contacto">Contacto</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="antiguo.html">Sitio Antiguo</a>
-      </li>
-    </ul>
-  </div>
-</nav>
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f2ea" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14110d" />
 
-<div class="card pt-3" id="inicio">
-  <div class="card-body mx-auto">
-   <div class="form-group">
-   	<form id="formulario" method="get" action="index.html">
-   		<div class="row">
-   			<div class="col">
-   				<label for="porcentaje">Ingrese su porcentaje de avance en el SIA</label>
-   			</div>
-   			<div class="col">
-   				<input type="number" name="porcentaje" class="form-control" id="porcentaje" min="0" max="100" step=".01" placeholder="Ingrese aquí su porcentaje" required>
-   				<small class="form-text text-muted">Ingresar unidades decimales separadas por un punto o una coma.</small>
-   			</div>
-   		</div>
-		<center><button type="submit" class="btn btn-primary m-2">Enviar</button></center>
-	</form>
-   </div>
-  </div>
-</div>
+    <!-- El tema, antes de pintar: sin esto el modo oscuro llega con un fogonazo blanco. -->
+    <script>
+      try {
+        var t = localStorage.getItem('insiana.tema.v1');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
 
-<div class="card">
-  	<div class="card-body mx-auto">
-		<div class="grafico">
-			<div class="imagen" id="imagen">
-				<img src="images/fondo.jpg" border="1" width="344" height="226" alt="InSIAna Jones">
-			</div>
-		</div>
-		<div class="progress mt-3" style="height: 25px;">
-			<div id="barra" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-		</div>
-	</div>
-</div>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a class="brand" href="./" aria-label="InSIAna Jones, inicio">
+          <svg class="brand__mark" viewBox="0 0 15 25" aria-hidden="true" data-frame="100"></svg>
+          <span class="brand__name">InSIAna <em>Jones</em></span>
+        </a>
+        <nav class="topbar__nav">
+          <a class="btn btn--ghost" href="#creditos">Créditos</a>
+          <button class="icon-btn" id="tema" type="button" aria-label="Tema: sistema">
+            <svg class="icon icon--system" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8M12 17v4" />
+            </svg>
+            <svg class="icon icon--light" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="icon icon--dark" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
 
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">UNAL · Sistema de Información Académica</p>
+        <h1>¿Cuánto te falta para el <em>cartón</em>?</h1>
+        <p class="lead">
+          Escribe el porcentaje de avance que te muestra el SIA y mira dónde va el muñequito
+          en la cuesta de la carrera.
+        </p>
 
-<div class="card" id="novedades">
-  	<div class="card-body mx-auto">
-		<h4><center>Novedades</center></h4>
-		<ul>
-			<li>Rediseño total a la página haciendo uso de bootstrap. Ahora <b>estrenando vista móvil</b></li>
-			<li>Ahora solo se aceptan números entre 0 y 100, si meten un número fuera de esos rangos no me hago responsable :v</li>
-			<li>Ahora las unidades decimales se pueden ingresar usando <b>un punto o una coma</b> para separar la parte entera de la decimal.</li>
-			<li>Si hay alguna inquietud, sugerencia o corrección pueden dirigirse a mis redes sociales y hacérmelo saber. Mis redes quedan en el pie de página.</li>
-		</ul>
-	</div>
-</div>
+        <form class="ask" id="formulario" novalidate>
+          <label class="ask__label" for="porcentaje">Porcentaje de avance</label>
+          <div class="ask__row">
+            <div class="field">
+              <input
+                id="porcentaje"
+                name="porcentaje"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="62,5"
+                aria-describedby="ayuda"
+              />
+              <span class="field__suffix" aria-hidden="true">%</span>
+            </div>
+            <button class="btn btn--primary btn--lg" type="submit">Ver mi avance</button>
+          </div>
+          <p class="ask__help" id="ayuda" aria-live="polite">
+            Lo encuentras en tu historia académica del SIA. Sirve con punto o con coma.
+          </p>
+        </form>
+      </section>
 
-<div class="card" id="contacto">
-  	<div class="card-body mx-auto">
-		<h4><center>Contacto</center></h4>
-		<p class="text-center">Hecho por: Julián Pachón Castrillón - Universidad Nacional de Colombia - Sede Manizales</p>
-		<p class="text-center">Estudiante de Administración de Sistemas Informáticos</p>
-		<center><a href="https://www.facebook.com/Julian506"><img src="images/facebook.ico" height="25px"></a>&nbsp;&nbsp;
-		<a href="https://twitter.com/JulianPachonC"><img src="images/twitter.ico" height="25px"></a></center>
-		<p class="text-center">Actualizado: 09/11/2019</p>
-	</div>
-</div>
+      <section class="card result" aria-labelledby="lectura">
+        <div class="result__head">
+          <div>
+            <p class="eyebrow" id="etapa">En la línea de salida</p>
+            <p class="readout" id="lectura"><span id="numero">0</span><span class="readout__unit">%</span></p>
+          </div>
+          <button class="btn" id="compartir" type="button" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13" />
+            </svg>
+            <span>Compartir</span>
+          </button>
+        </div>
 
-<script type="text/javascript">
-	activarValidacion(document.querySelector('#porcentaje'));
+        <figure class="hill">
+          <svg
+            id="cuesta"
+            viewBox="-6 -2 356 244"
+            role="img"
+            aria-label="El muñequito en la línea de salida de la cuesta"
+          ></svg>
+        </figure>
 
-	var porcentaje = porcentajeDeLaUrl();
-	if (porcentaje !== null) {
-		document.querySelector('#porcentaje').value = porcentaje;
-		var contenedor = document.querySelector('#imagen');
-		var ruta = imagenPara(porcentaje);
-		contenedor.innerHTML = '';
+        <dl class="stats">
+          <div class="stat">
+            <dt>Avance</dt>
+            <dd class="tnum" id="avance">—</dd>
+          </div>
+          <div class="stat">
+            <dt>Te falta</dt>
+            <dd class="tnum" id="falta">—</dd>
+          </div>
+          <div class="stat">
+            <dt>Tramo</dt>
+            <dd id="tramo">—</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
 
-		var texto = document.createElement('p');
-		texto.className = 'text-center';
-		texto.textContent = 'Tienes un avance del ' + porcentaje + ' %';
-		contenedor.appendChild(texto);
+    <footer class="footer" id="creditos">
+      <div class="footer__inner">
+        <svg class="footer__mark" viewBox="0 0 16 25" aria-hidden="true" data-frame="5"></svg>
+        <div>
+          <p class="footer__title">En memoria del muñequito del SIA.</p>
+          <p>
+            Idea y versión original (2019):
+            <strong>Julián Pachón Castrillón</strong>, estudiante de Administración de Sistemas
+            Informáticos, Universidad Nacional de Colombia, sede Manizales.
+            <a href="https://github.com/julian506/inSIAnaJones">Repositorio original</a>.
+          </p>
+          <p>
+            El muñequito es el de la gráfica de avance del SIA, sacado píxel a píxel de las imágenes
+            de esa primera versión. Todo lo demás es un rediseño de 2026, con el lenguaje visual de
+            <a href="https://github.com/gabotachak/sia-unal-bridge">SIA Bridge</a>.
+          </p>
+        </div>
+      </div>
+    </footer>
 
-		if (ruta) {
-			var img = document.createElement('img');
-			img.src = ruta;
-			img.border = 1;
-			img.width = 344;
-			img.height = 226;
-			img.alt = 'Avance ' + porcentaje + '%';
-			contenedor.appendChild(img);
-
-			var barra = document.querySelector('#barra');
-			barra.style.width = porcentaje + '%';
-			barra.setAttribute('aria-valuenow', porcentaje);
-			barra.textContent = porcentaje + '%';
-		} else {
-			texto.textContent = 'Ingrese un porcentaje válido >:v';
-		}
-	}
-</script>
-
-</body>
+    <noscript>
+      <p class="noscript">InSIAna Jones necesita JavaScript para mover al muñequito.</p>
+    </noscript>
+  </body>
 </html>

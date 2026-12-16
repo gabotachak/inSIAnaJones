@@ -1,0 +1,301 @@
+import { FRAMES, HILL } from './muneco.js';
+
+const SVG = 'http://www.w3.org/2000/svg';
+const PARAM = 'porcentaje';
+const TEMA_KEY = 'insiana.tema.v1';
+
+const fmt = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
+
+/* ── El muñequito ──────────────────────────────────────────────── */
+
+// Una corrida de "#" por fila se vuelve un rectángulo: cada cuadro es un solo <path>.
+function framePath(rows) {
+  let d = '';
+  rows.forEach((row, y) => {
+    for (const m of row.matchAll(/#+/g)) d += `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`;
+  });
+  return d;
+}
+
+const FRAME_D = Object.fromEntries(Object.entries(FRAMES).map(([n, f]) => [n, framePath(f.rows)]));
+
+// Qué cuadro corresponde a cada porcentaje: los mismos tramos de 5 % de la versión original.
+// El que celebra es solo para el 100 % exacto.
+function frameFor(p) {
+  if (p >= 100) return 100;
+  return Math.min(95, Math.max(5, Math.ceil(p / 5) * 5));
+}
+
+// Dónde va el centro del muñequito para un porcentaje: interpolado entre los
+// sitios donde estaba cada cuadro en la imagen original.
+const STOPS = [[0, 9], ...Object.entries(FRAMES).map(([n, f]) => [Number(n), f.at])];
+
+function centerX(p) {
+  for (let i = 1; i < STOPS.length; i++) {
+    const [p1, x1] = STOPS[i];
+    if (p <= p1) {
+      const [p0, x0] = STOPS[i - 1];
+      return x0 + ((x1 - x0) * (p - p0)) / (p1 - p0);
+    }
+  }
+  return STOPS[STOPS.length - 1][1];
+}
+
+function hillY(x) {
+  const i = Math.min(Math.max(x - HILL.x0, 0), HILL.ys.length - 1);
+  const a = Math.floor(i);
+  const b = Math.min(a + 1, HILL.ys.length - 1);
+  return HILL.ys[a] + (HILL.ys[b] - HILL.ys[a]) * (i - a);
+}
+
+/* ── Textos ────────────────────────────────────────────────────── */
+
+function tramo(p) {
+  if (p <= 0) return ['En la línea de salida', 'Salida'];
+  if (p <= 25) return ['Calentando en lo plano', 'Lo plano'];
+  if (p <= 50) return ['Subiendo la primera cuesta', 'La cuesta'];
+  if (p <= 85) return ['Ya pasaste la mitad', 'La meseta'];
+  if (p < 100) return ['Recta final… y en subida', 'La recta final'];
+  return ['¡Llegaste! A reclamar el cartón', 'La cima'];
+}
+
+function parse(raw) {
+  const s = raw.trim().replace(',', '.');
+  if (s === '') return { error: 'Escribe un porcentaje, aunque sea 0.' };
+  if (!/^-?\d+(\.\d+)?$/.test(s)) return { error: 'Eso no parece un número.' };
+  const p = Number(s);
+  if (p < 0) return { error: '¿Avance negativo? Ni el SIA es tan cruel.' };
+  if (p > 100) return { error: 'Más de 100 %… eso ya es un doctorado.' };
+  return { value: Math.round(p * 100) / 100 };
+}
+
+/* ── Dibujo ────────────────────────────────────────────────────── */
+
+function el(name, attrs = {}, parent) {
+  const node = document.createElementNS(SVG, name);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+function buildHill(svg) {
+  const pts = HILL.ys.map((y, i) => `${HILL.x0 + i} ${y}`);
+  const line = `M${pts.join('L')}`;
+  const x1 = HILL.x0 + HILL.ys.length - 1;
+  const base = 226;
+
+  const defs = el('defs', {}, svg);
+  const clip = el('clipPath', { id: 'hecho' }, defs);
+  const clipRect = el('rect', { x: -10, y: -10, width: 0, height: 260 }, clip);
+
+  // Diez columnas punteadas, como en la gráfica original: una por semestre.
+  for (let p = 10; p < 100; p += 10) {
+    const x = centerX(p);
+    el('line', { class: 'hill__grid', x1: x, x2: x, y1: 0, y2: base }, svg);
+  }
+
+  el('path', { class: 'hill__area', d: `${line}L${x1} ${base}L${HILL.x0} ${base}Z`, 'clip-path': 'url(#hecho)' }, svg);
+  el('path', { class: 'hill__track', d: line }, svg);
+  el('path', { class: 'hill__done', d: line, 'clip-path': 'url(#hecho)' }, svg);
+
+  for (const p of [0, 25, 50, 75, 100]) {
+    const t = el('text', { class: 'hill__label', x: centerX(p), y: base + 12, 'text-anchor': 'middle' }, svg);
+    t.textContent = `${p} %`;
+  }
+
+  // La meta: un birrete, arriba a la derecha, donde estaba el diploma.
+  const goal = el('g', { class: 'hill__goal', transform: 'translate(316 10) scale(1.15)' }, svg);
+  el('path', { d: 'M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z' }, goal);
+  el('path', { d: 'M22 10v6' }, goal);
+  el('path', { d: 'M6 12.5V16a6 3 0 0 0 12 0v-3.5' }, goal);
+
+  const walker = el('g', { class: 'hill__walker' }, svg);
+  const hop = el('g', { class: 'hill__hop' }, walker);
+  const sprite = el('path', { class: 'pixel' }, hop);
+
+  return { clipRect, goal, walker, sprite };
+}
+
+function placeWalker(parts, p) {
+  const n = frameFor(p);
+  const f = FRAMES[n];
+  const w = f.rows[0].length;
+  const h = f.rows.length;
+  const cx = centerX(p);
+  const left = cx - w / 2;
+  // Los pies sobre el borde de arriba del trazo (3 de grosor).
+  const top = hillY(left + f.foot) - 1.5 - h;
+
+  parts.sprite.setAttribute('d', FRAME_D[n]);
+  parts.walker.setAttribute('transform', `translate(${left.toFixed(2)} ${top.toFixed(2)})`);
+  // El tramo recorrido llega hasta el muñequito; al 100 % es la cuesta entera.
+  const done = p <= 0 ? 0 : p >= 100 ? 400 : cx + 10;
+  parts.clipRect.setAttribute('width', done);
+  parts.goal.classList.toggle('is-reached', p >= 100);
+}
+
+/* ── Página ────────────────────────────────────────────────────── */
+
+function drawMarks() {
+  for (const svg of document.querySelectorAll('svg[data-frame]')) {
+    el('path', { class: 'pixel', d: FRAME_D[svg.dataset.frame] }, svg);
+  }
+}
+
+function initTheme() {
+  const btn = document.getElementById('tema');
+  const root = document.documentElement;
+  const names = { system: 'sistema', light: 'claro', dark: 'oscuro' };
+  const current = () => root.getAttribute('data-theme') || 'system';
+  const label = () => btn.setAttribute('aria-label', `Tema: ${names[current()]}. Cambiar tema`);
+  label();
+
+  btn.addEventListener('click', () => {
+    const next = { system: 'light', light: 'dark', dark: 'system' }[current()];
+    try {
+      if (next === 'system') localStorage.removeItem(TEMA_KEY);
+      else localStorage.setItem(TEMA_KEY, next);
+    } catch {
+      // Modo privado: el tema vale para esta visita y ya.
+    }
+    if (next === 'system') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', next);
+    label();
+  });
+}
+
+function main() {
+  drawMarks();
+  initTheme();
+
+  const svg = document.getElementById('cuesta');
+  const parts = buildHill(svg);
+  const form = document.getElementById('formulario');
+  const input = document.getElementById('porcentaje');
+  const help = document.getElementById('ayuda');
+  const helpText = help.textContent;
+  const share = document.getElementById('compartir');
+  const out = {
+    numero: document.getElementById('numero'),
+    etapa: document.getElementById('etapa'),
+    avance: document.getElementById('avance'),
+    falta: document.getElementById('falta'),
+    tramo: document.getElementById('tramo'),
+  };
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let shown = 0;
+  let raf = 0;
+
+  function render(p) {
+    shown = p;
+    placeWalker(parts, p);
+    out.numero.textContent = fmt.format(Math.round(p * 100) / 100);
+  }
+
+  function settle(p) {
+    const [frase, nombre] = tramo(p);
+    out.etapa.textContent = frase;
+    out.avance.textContent = `${fmt.format(p)} %`;
+    out.falta.textContent = `${fmt.format(Math.round((100 - p) * 100) / 100)} %`;
+    out.tramo.textContent = nombre;
+    svg.setAttribute('aria-label', `El muñequito va en el ${fmt.format(p)} % de la cuesta: ${frase.toLowerCase()}`);
+    if (p >= 100) {
+      parts.walker.classList.remove('is-celebrating');
+      void parts.walker.getBoundingClientRect();
+      parts.walker.classList.add('is-celebrating');
+    }
+  }
+
+  // Camina desde donde está hasta el porcentaje nuevo, pasando por los cuadros
+  // originales en orden: así el ciclo de caminata de 2019 se vuelve animación.
+  function walkTo(target) {
+    cancelAnimationFrame(raf);
+    parts.walker.classList.remove('is-celebrating');
+    const from = shown;
+    const dist = Math.abs(target - from);
+    if (reduced.matches || dist < 0.01) {
+      render(target);
+      settle(target);
+      return;
+    }
+    const duration = Math.min(2400, 450 + dist * 20);
+    const t0 = performance.now();
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / duration);
+      render(from + (target - from) * ease(t));
+      if (t < 1) raf = requestAnimationFrame(step);
+      else {
+        render(target);
+        settle(target);
+      }
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  function showError(msg) {
+    input.setAttribute('aria-invalid', 'true');
+    help.textContent = msg;
+    help.classList.add('is-error');
+  }
+
+  function clearError() {
+    input.removeAttribute('aria-invalid');
+    help.textContent = helpText;
+    help.classList.remove('is-error');
+  }
+
+  input.addEventListener('input', clearError);
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const r = parse(input.value);
+    if (r.error) {
+      showError(r.error);
+      input.focus();
+      return;
+    }
+    clearError();
+    const url = new URL(window.location.href);
+    url.searchParams.set(PARAM, String(r.value));
+    history.replaceState(null, '', url);
+    share.hidden = false;
+    walkTo(r.value);
+  });
+
+  share.addEventListener('click', async () => {
+    const text = `Voy en el ${fmt.format(shown)} % de la carrera. ¿Y tú?`;
+    const label = share.querySelector('span');
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'InSIAna Jones', text, url: window.location.href });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text} ${window.location.href}`);
+      label.textContent = 'Enlace copiado';
+    } catch {
+      label.textContent = 'No se pudo copiar';
+    }
+    setTimeout(() => (label.textContent = 'Compartir'), 2000);
+  });
+
+  render(0);
+  settle(0);
+  out.avance.textContent = '—';
+  out.falta.textContent = '—';
+  out.tramo.textContent = '—';
+
+  // Un enlace compartido llega con ?porcentaje=: se camina hasta ahí al abrir.
+  const desde = new URLSearchParams(window.location.search).get(PARAM);
+  if (desde !== null) {
+    const r = parse(desde);
+    if (!r.error) {
+      input.value = fmt.format(r.value);
+      share.hidden = false;
+      setTimeout(() => walkTo(r.value), 250);
+    }
+  }
+}
+
+main();
