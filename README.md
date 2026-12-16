@@ -19,10 +19,14 @@ Un sitio estático, sin build ni dependencias:
 | `css/estilos.css` | Estilos. Los tokens (colores, tipografías, tema claro/oscuro) son los de SIA Bridge.      |
 | `js/app.js`       | Dibuja la cuesta, mueve al muñequito, valida el porcentaje y maneja el tema.              |
 | `js/muneco.js`    | El muñequito: los 20 cuadros originales, píxel a píxel, y la forma de la cuesta original. |
+| `img/clasico/`    | Las 21 imágenes originales de la gráfica del SIA, para el modo Clásico.                   |
 | `favicon.svg`     | El muñequito celebrando el 100 %.                                                         |
 
 El porcentaje viaja en la URL (`?porcentaje=62.3`), así que un resultado se comparte con el
 enlace.
+
+El interruptor **Clásico** cambia la gráfica nueva por las imágenes originales del SIA, con el
+muñequito de siempre: por nostalgia. La elección se recuerda en el navegador.
 
 ## Correrlo localmente
 

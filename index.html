@@ -105,12 +105,19 @@
             <p class="eyebrow" id="etapa">En la línea de salida</p>
             <p class="readout" id="lectura"><span id="numero">0</span><span class="readout__unit">%</span></p>
           </div>
-          <button class="btn" id="compartir" type="button" hidden>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13" />
-            </svg>
-            <span>Compartir</span>
-          </button>
+          <div class="result__actions">
+            <label class="switch" title="Ver la gráfica tal como era en el SIA">
+              <input type="checkbox" role="switch" id="clasico" />
+              <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+              <span class="switch__label">Clásico</span>
+            </label>
+            <button class="btn" id="compartir" type="button" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13" />
+              </svg>
+              <span>Compartir</span>
+            </button>
+          </div>
         </div>
 
         <figure class="hill">
@@ -120,6 +127,9 @@
             role="img"
             aria-label="El muñequito en la línea de salida de la cuesta"
           ></svg>
+          <div class="classic" id="clasica" hidden>
+            <img src="img/clasico/fondo.jpg" width="344" height="226" alt="" />
+          </div>
         </figure>
 
         <dl class="stats">
@@ -152,7 +162,8 @@
           </p>
           <p>
             El muñequito es el de la gráfica de avance del SIA, sacado píxel a píxel de las imágenes
-            de esa primera versión. Todo lo demás es un rediseño de 2026, con el lenguaje visual de
+            de esa primera versión; el modo <em>Clásico</em> muestra esas imágenes tal cual. Todo lo
+            demás es un rediseño de 2026, con el lenguaje visual de
             <a href="https://github.com/gabotachak/sia-unal-bridge">SIA Bridge</a>.
           </p>
         </div>

@@ -3,6 +3,7 @@ import { FRAMES, HILL } from './muneco.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const PARAM = 'porcentaje';
 const TEMA_KEY = 'insiana.tema.v1';
+const CLASICO_KEY = 'insiana.clasico.v1';
 
 const fmt = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
 
@@ -46,6 +47,12 @@ function hillY(x) {
   const a = Math.floor(i);
   const b = Math.min(a + 1, HILL.ys.length - 1);
   return HILL.ys[a] + (HILL.ys[b] - HILL.ys[a]) * (i - a);
+}
+
+// Modo clásico: la imagen original de la gráfica del SIA para cada tramo,
+// con la misma regla de la versión de 2019 (0 % es el fondo vacío).
+function classicSrc(p) {
+  return `img/clasico/${p <= 0 ? 'fondo' : frameFor(p)}.jpg`;
 }
 
 /* ── Textos ────────────────────────────────────────────────────── */
@@ -184,12 +191,49 @@ function main() {
   };
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  const clasico = document.getElementById('clasico');
+  const classicBox = document.getElementById('clasica');
+  const classicImg = classicBox.querySelector('img');
+
   let shown = 0;
   let raf = 0;
+  let preloaded = false;
+
+  // Las 21 imágenes a la caché antes de caminar, para que el cambio de cuadro
+  // sea instantáneo y no un parpadeo por cada 5 %.
+  function preloadClassic() {
+    if (preloaded) return;
+    preloaded = true;
+    for (const n of ['fondo', ...Object.keys(FRAMES)]) new Image().src = `img/clasico/${n}.jpg`;
+  }
+
+  function setClassic(on) {
+    clasico.checked = on;
+    // Un <svg> no tiene la propiedad `hidden` de los elementos HTML: va el atributo.
+    svg.toggleAttribute('hidden', on);
+    classicBox.hidden = !on;
+    if (on) {
+      preloadClassic();
+      classicImg.src = classicSrc(shown);
+      classicImg.alt = svg.getAttribute('aria-label');
+    }
+    try {
+      if (on) localStorage.setItem(CLASICO_KEY, '1');
+      else localStorage.removeItem(CLASICO_KEY);
+    } catch {
+      // Modo privado: vale para esta visita.
+    }
+  }
+
+  clasico.addEventListener('change', () => setClassic(clasico.checked));
 
   function render(p) {
     shown = p;
     placeWalker(parts, p);
+    if (clasico.checked) {
+      const src = classicSrc(p);
+      if (!classicImg.src.endsWith(src)) classicImg.src = src;
+    }
     out.numero.textContent = fmt.format(Math.round(p * 100) / 100);
   }
 
@@ -200,6 +244,7 @@ function main() {
     out.falta.textContent = `${fmt.format(Math.round((100 - p) * 100) / 100)} %`;
     out.tramo.textContent = nombre;
     svg.setAttribute('aria-label', `El muñequito va en el ${fmt.format(p)} % de la cuesta: ${frase.toLowerCase()}`);
+    classicImg.alt = svg.getAttribute('aria-label');
     if (p >= 100) {
       parts.walker.classList.remove('is-celebrating');
       void parts.walker.getBoundingClientRect();
@@ -279,6 +324,14 @@ function main() {
     }
     setTimeout(() => (label.textContent = 'Compartir'), 2000);
   });
+
+  let clasicoGuardado = false;
+  try {
+    clasicoGuardado = localStorage.getItem(CLASICO_KEY) === '1';
+  } catch {
+    // Sin localStorage arranca en el estilo nuevo.
+  }
+  setClassic(clasicoGuardado);
 
   render(0);
   settle(0);
